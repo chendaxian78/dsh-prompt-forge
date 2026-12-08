@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Prompt Forge",
+    "description": "A ✨ button in the composer: turn a one-line draft into a complete requirement, straight into the input. Click again to regenerate; long-press up for a custom instruction, down to undo. The rewrite reads the current session, project and selected model, and starts with \"My understanding\"."
+  }
+}

@@ -1,0 +1,22 @@
+# dsh-prompt-forge bundle patch.
+# The host entry mounts /prompt-forge on the web server; the browser half is
+# discovered through the package's dsh.client manifest, not through this row.
+- insert:
+    - id: dsh-prompt-forge
+      name: dsh-prompt-forge
+      config:
+        # Empty provider/model = follow the Session's currently selected model.
+        provider: ""
+        model: ""
+        preferSessionModel: true
+        useConversationContext: true
+        useProjectContext: true
+        contextTurns: 6
+        reasoningEffort: ""
+        maxOutputChars: 800
+        growthRatio: 2.5
+        maxTokens: 1400
+        temperature: 0.3
+        timeoutMs: 25000
+        skipGreetings: true
+        customRules: ""

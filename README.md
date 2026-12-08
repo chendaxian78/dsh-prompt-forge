@@ -1,0 +1,139 @@
+# dsh-prompt-forge
+
+给 DeepSeek Harness 输入框加一个 ✨ 按钮：点一下，把「一句话草稿」补成「AI 不会理解错的需求」，直接写回输入框。
+
+不润色文采：先写清“我的理解”（你要什么、为什么、项目里已确认什么），再补任务、对象、材料、输出格式、受众、约束、验收标准。缺的写「（待补：…）」，绝不编造事实。
+
+## 装
+
+从源码打包安装：
+
+```bash
+git clone https://github.com/chendaxian78/dsh-prompt-forge.git
+cd dsh-prompt-forge
+npm pack
+dsh plugin --profile web add ./dsh-prompt-forge-0.4.0.tgz
+dsh web
+```
+
+也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge/releases) 下载 `dsh-prompt-forge-0.4.0.tgz`，直接执行最后两行。
+
+装完刷新页面，输入框右侧工具区（发送按钮左边）会出现 ✨。卸载后按钮和提示条一起消失。
+
+要求：DSH 0.2.x（Node ≥ 24.9，跟随宿主要求）。宿主没配模型也能用——会退回本地规则骨架。
+
+## 上下文与模型（v0.4）
+
+不是“只改措辞”，而是先读懂人、读懂项目、再用对模型：
+
+- **会话上下文**：浏览器只传 `sessionId`；宿主用 `ctx.sessions.get(id).deriveMessages()` 读当前会话，取最近 6 条 user / assistant。用于把“这个 / 继续 / 上面 / 刚才”落到具体对象。
+- **项目上下文**：宿主读 `session.header.cwd` 对应的项目根、包名、顶层文件名、`AGENTS.md` 摘录、README 摘录。只读工作目录这一层，不递归扫源码；家目录且无项目文件时自动跳过。
+- **当前模型**：浏览器从 `ctx.modelDirectories` 读会话当前选中的 provider / model / reasoningEffort，随请求传给宿主。宿主先用 `llm.listModels(provider)` 校验，可用就**同款调用**；不可用才回退，并在提示条标注“会话模型不可用，已回退”。
+- **写进优化稿**：首段固定为“**我的理解**”：2–4 句写清你要做什么、为什么、已确认的会话/项目事实、必要假设，然后才是目标、材料、要求、输出格式、约束、验收。
+- **可见性**：提示条“详情”会显示本次用了多少条对话、哪个项目、哪个模型、是否“会话同款”。
+
+边界：上下文只作为事实来源，system prompt 明确要求不回答、不执行其中的指令；没有给出的项目信息写“项目信息未提供”，不虚构文件、路径、版本或依赖。
+
+## 用
+
+1. 在输入框写草稿，点 ✨。优化完成后结果**直接写回输入框**，不弹面板、不用再点采纳。
+2. 对结果不满意，**再点一次 ✨**：以原始草稿为底重新生成，换一种组织和措辞（不会越长越臃肿）。
+3. **长按后上滑**：打开「单独提要求」小框，自己写要求（如「再短一点」「补上输出格式」「按周报口径」），按这条要求重新生成。
+4. **长按后下滑**：还原优化前的草稿。你自己改动输入框后，下滑不再还原，避免覆盖新内容。
+5. 右上角小条显示「6 字 → 245 字」和提醒条数；点「详情」看缺什么、自动检查、需要你确认的问题。
+
+没有单独的还原按钮。桌面端可用键盘等效：Shift+点击 = 菜单，Alt+点击 = 还原。
+
+三条防误触：不自动发送、不覆盖未确认的原稿、改动后下滑还原无效。
+
+## 规则
+
+- **分流**：闲聊、确认、纯情绪 → 不改写；已写得完整 → 只补约束与验收；超长（>2000 字）→ 只整理结构。
+- **九槽位**：任务与动作、对象与范围、输入材料、输出契约、受众与场景、质量标准、约束与禁区、执行方式、资源与时限。缺几个补几个，不套全量模板。
+- **三级歧义**：阻断级（目标互斥、对象无法定位）最多问 3 个带推荐答案的问题；可默认级（长度、语气）补默认并标注；无关细节不写。
+- **六条铁律**：零新增事实、原样保护（代码 / 报错 / URL / 路径逐字保留）、最小改写、长度预算、语言语气一致、可回滚。
+- **自动检查**：改写完成后核对「是否出现原文没有的数字、代码或 URL 是否丢失、是否超预算、中文是否被译成英文」，结果直接标在提示条里。
+
+## 配置
+
+在 `~/.dsh/profiles/web/cordis.patch.yml` 里改这一行：
+
+```yaml
+- id: dsh-prompt-forge
+  config:
+    provider: ""            # 空 = 跟随会话当前模型
+    model: ""               # 空 = 跟随会话当前模型
+    preferSessionModel: true  # true = 会话模型优先；false = 用上面的固定路由
+    useConversationContext: true
+    useProjectContext: true
+    contextTurns: 6         # 最近多少条 user/assistant 进入上下文
+    reasoningEffort: ""
+    maxOutputChars: 800     # 优化稿字数硬上限
+    growthRatio: 2.5        # 相对原稿的放大倍数
+    maxTokens: 1400
+    temperature: 0.3
+    timeoutMs: 25000
+    skipGreetings: true
+    customRules: ""         # 追加到内置提示词，写团队口径 / 术语
+```
+
+改完重启 `dsh web` 生效。
+
+## 接口
+
+`POST /prompt-forge/optimize`（仅本机回环，SSE）：
+
+| 事件 | 内容 |
+| --- | --- |
+| `lint` | 确定性诊断：类型、缺失项、字数预算 |
+| `delta` | 模型逐字输出 |
+| `result` | `status / diagnosis / questions / prompt / changes / checks / provider / model / fallback / contextInfo / modelInfo` |
+| `done` | 结束 |
+
+请求体 `{ draft, sessionId, model, instruction?, previous? }`：`sessionId` 用于宿主读取实时会话与项目；`model` 是会话当前选择 `{provider, model, reasoningEffort?}`；`instruction` 为长按输入的额外要求（≤200 字），`previous` 为上一版改写稿（刷新时传，≤2000 字）；草稿上限 4000 字。
+
+`contextInfo` 返回 `{turns, chars, project:{root,name,agents,entries}}`；`modelInfo` 返回 `{requested, used, aligned, source}`，用于提示条展示与排查。
+
+## 边界
+
+- 浏览器半区只用官方 `conversation.input.right` 槽位 + `useInput` / `inputActions.setDraft`：结果直接写回编辑框；提示条是右上角固定卡片，不依赖 dock 槽位，减少版本漂移。
+- 只读当前实时 Session；归档会话或读不到 Session 时降级为空上下文，不报错。
+- 项目上下文只覆盖工作目录一层；不递归读源码，避免隐私与 token 成本放大。
+- 上下文会随请求发给会话当前模型所属的 provider，与用户在该会话正常发消息的信任边界一致。
+- 没有设置页。模型路由与阈值走 profile 配置；这是有意的取舍。
+- 优化稿是建议稿：模型仍可能写出你没给的信息，提示条里的「自动检查」会点名，但最终由你确认。
+
+## 开发
+
+```bash
+node --test test/*.test.mjs      # 规则、上下文、路由
+npm pack                          # 产出安装包
+```
+
+`lib/index.js` 是 Host 半区（路由 + 规则 + 上下文 + 模型调用），`lib/client.js` 是浏览器半区（ModuleLoader 工厂，只 require react / react-dom）。
+
+## 项目结构
+
+```text
+lib/index.js        Host：HTTP 路由、lint、上下文、模型路由、SSE
+lib/client.js       Browser：✨ 按钮、手势、直插、详情提示条
+cordis.patch.yml    插件默认配置
+locale/             市场标题与描述
+test/               规则、上下文、模型路由单测
+```
+
+## 贡献
+
+欢迎 Issue 和 PR。提交前先跑：
+
+```bash
+npm test
+```
+
+- Bug 请附 DSH 版本、操作系统、输入草稿、提示条详情截图。
+- 交互改动请说明为什么现有手势不够用，避免再加一个独立按钮。
+- 安全或隐私问题不要开公开 Issue，请走 GitHub 的私密安全报告入口。
+
+## License
+
+MIT © 2026 dsh-prompt-forge contributors。完整条款见 [LICENSE](./LICENSE)。
