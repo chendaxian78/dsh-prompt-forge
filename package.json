@@ -1,6 +1,6 @@
 {
   "name": "dsh-prompt-forge",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Prompt enhancement for DeepSeek Harness: turn a short draft into a complete requirement before the model sees it.",
   "license": "MIT",
   "type": "module",

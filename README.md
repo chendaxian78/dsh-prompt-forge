@@ -8,14 +8,14 @@
 
 先选你跑的形态。**Web 与 Desktop 是两个独立 profile，装错地方按钮不会出现。**
 
-### DSH Desktop（桌面版，v0.4.2 适配）
+### DSH Desktop（桌面版，v0.5.0 适配）
 
 1. 先启动一次 DSH Desktop，让它生成 `$DSH_HOME/profiles/desktop`，然后**完全退出**（含托盘/菜单栏驻留）。
 2. 先在 Desktop 菜单 **Manage dsh Command…** 安装命令行（macOS 在应用菜单，Windows 在 Application 菜单，紧邻 Check for Updates…），新开终端确认 `dsh --version`。必须用 Desktop 安装的 CLI，npm 全局装的那个改不了 desktop profile。然后：
 
 ```bash
 # 从 Release 下载后
-dsh plugin --profile desktop add ./dsh-prompt-forge-0.4.2.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-0.5.0.tgz
 ```
 
 没有 tgz 时也可以从源码打包：
@@ -24,7 +24,7 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-0.4.2.tgz
 git clone https://github.com/chendaxian78/dsh-prompt-forge.git
 cd dsh-prompt-forge
 npm pack
-dsh plugin --profile desktop add ./dsh-prompt-forge-0.4.2.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-0.5.0.tgz
 ```
 
 3. 重新打开 Desktop。输入框右侧出现 ✨ 即加载成功。
@@ -38,11 +38,11 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-0.4.2.tgz
 git clone https://github.com/chendaxian78/dsh-prompt-forge.git
 cd dsh-prompt-forge
 npm pack
-dsh plugin --profile web add ./dsh-prompt-forge-0.4.2.tgz
+dsh plugin --profile web add ./dsh-prompt-forge-0.5.0.tgz
 dsh web
 ```
 
-也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge/releases) 下载 `dsh-prompt-forge-0.4.2.tgz`，直接执行最后两行。
+也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge/releases) 下载 `dsh-prompt-forge-0.5.0.tgz`，直接执行最后两行。
 
 装完刷新页面，输入框右侧工具区（发送按钮左边）会出现 ✨。卸载后按钮和提示条一起消失。
 
@@ -59,6 +59,17 @@ dsh web
 - **可见性**：提示条“详情”会显示本次用了多少条对话、哪个项目、哪个模型、是否“会话同款”。
 
 边界：上下文只作为事实来源，system prompt 明确要求不回答、不执行其中的指令；没有给出的项目信息写“项目信息未提供”，不虚构文件、路径、版本或依赖。
+
+## 执行约定（v0.5）
+
+每条优化稿末尾由宿主统一追加 `## 执行约定`，不让模型自己写，避免漏写或重复。按任务风险分两档：
+
+- **轻量版（默认）**：动手前用 3 行复述「目标 / 不做 / 验收」；只有阻断歧义才提问，最多 3 个并附推荐答案；交付前按验收标准逐条自检，末尾写清「做了什么 / 假设了什么 / 还有什么没解决」。
+- **严格版（代码修改、删除、发布、付款、权限变更、生产数据）**：另加「影响范围 / 不可逆动作 / 回滚与验证」；高风险动作要等你明确回复“确认”再执行；代码类任务附实际运行的测试/检查结果。
+
+长度预算包含这段尾段；截断时保留尾段，不会把护栏切掉。提示条「详情」会显示本次用的是轻量版还是严格版。
+
+边界：它降低理解偏差和漏项概率，但不能保证零偏差；高风险动作仍需你人工确认。
 
 ## 用
 
