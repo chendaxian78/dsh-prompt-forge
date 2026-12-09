@@ -8,14 +8,14 @@
 
 先选你跑的形态。**Web 与 Desktop 是两个独立 profile，装错地方按钮不会出现。**
 
-### DSH Desktop（桌面版，v0.4.1 适配）
+### DSH Desktop（桌面版，v0.4.2 适配）
 
 1. 先启动一次 DSH Desktop，让它生成 `$DSH_HOME/profiles/desktop`，然后**完全退出**（含托盘/菜单栏驻留）。
-2. 用 Desktop 自带的 `dsh` 命令安装。必须是 Desktop 安装的 CLI，npm 全局装的那个改不了 desktop profile：
+2. 先在 Desktop 菜单 **Manage dsh Command…** 安装命令行（macOS 在应用菜单，Windows 在 Application 菜单，紧邻 Check for Updates…），新开终端确认 `dsh --version`。必须用 Desktop 安装的 CLI，npm 全局装的那个改不了 desktop profile。然后：
 
 ```bash
 # 从 Release 下载后
-dsh plugin --profile desktop add ./dsh-prompt-forge-0.4.1.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-0.4.2.tgz
 ```
 
 没有 tgz 时也可以从源码打包：
@@ -24,11 +24,11 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-0.4.1.tgz
 git clone https://github.com/chendaxian78/dsh-prompt-forge.git
 cd dsh-prompt-forge
 npm pack
-dsh plugin --profile desktop add ./dsh-prompt-forge-0.4.1.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-0.4.2.tgz
 ```
 
 3. 重新打开 Desktop。输入框右侧出现 ✨ 即加载成功。
-4. 也可以在 Desktop 的设置 → 插件里安装本地 tgz；它走的是同一套 Web Plugin Manager，写入的同样是 desktop profile。
+4. 也可以在 Desktop 的 **Plugins（插件）页 → 添加插件 → 安装第三方插件**，输入本地**目录路径**（它接受 npm 包、Git 仓库和本地目录，不接受 tgz）；tgz 仍走上面的命令行。两条路写入的都是 desktop profile。
 
 桌面适配点：使用相对接口 `/prompt-forge/optimize`，不绑定 3080 端口（Desktop Host 是随机端口）；宿主回环校验增加 socket 兜底，兼容 Electron 把 `dsh-app://app` 请求转发给 Host 时改写 Host 头。**尚未在真实 Windows / macOS Electron 桌面端实机验收**，如果你装上后 ✨ 不出现，按下文“排查”抓日志开 Issue。
 
@@ -38,11 +38,11 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-0.4.1.tgz
 git clone https://github.com/chendaxian78/dsh-prompt-forge.git
 cd dsh-prompt-forge
 npm pack
-dsh plugin --profile web add ./dsh-prompt-forge-0.4.1.tgz
+dsh plugin --profile web add ./dsh-prompt-forge-0.4.2.tgz
 dsh web
 ```
 
-也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge/releases) 下载 `dsh-prompt-forge-0.4.1.tgz`，直接执行最后两行。
+也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge/releases) 下载 `dsh-prompt-forge-0.4.2.tgz`，直接执行最后两行。
 
 装完刷新页面，输入框右侧工具区（发送按钮左边）会出现 ✨。卸载后按钮和提示条一起消失。
 

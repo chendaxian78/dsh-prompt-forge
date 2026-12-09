@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- 修正桌面端安装入口：明确用 Desktop 菜单 **Manage dsh Command…** 安装 CLI；Plugins 页支持本地**目录**（不支持 tgz），tgz 走 `dsh plugin --profile desktop add`。
+- 文档与包内 README 同步到 0.4.2；代码与 0.4.1 相同。
+
 ## 0.4.1
 
 - 适配 DSH Desktop：安装说明分 Web / Desktop，桌面端使用 `--profile desktop`，新增 `scripts/install-desktop.sh`。
