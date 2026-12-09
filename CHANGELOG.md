@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- 适配 DSH Desktop：安装说明分 Web / Desktop，桌面端使用 `--profile desktop`，新增 `scripts/install-desktop.sh`。
+- Host 回环校验增加 socket 兜底：兼容 Electron 将 `dsh-app://app` 请求转发到 Host 时改写 Host 头，同时仍拒绝公网来源。
+- 桌面端接口保持相对路径，不依赖 Web 的 3080 端口；Desktop Host 随机端口下可直接工作。
+- 新增桌面回环单测。真实 Windows / macOS Electron 客户端仍待实机验收。
+
 ## 0.4.0
 
 - 接入会话上下文：宿主读取实时 Session 的最近消息，解析“这个 / 继续 / 上面”等指代。
