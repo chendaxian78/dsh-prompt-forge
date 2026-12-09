@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install dsh-prompt-forge into the DSH Desktop profile.
+# Install dsh-prompt-forge-plus into the DSH Desktop profile.
 # Usage: ./scripts/install-desktop.sh [path-to-tgz]
 set -euo pipefail
 
@@ -18,7 +18,7 @@ fi
 
 TGZ="${1:-}"
 if [ -z "$TGZ" ]; then
-  TGZ="$(cd "$(dirname "$0")/.." && pwd)/dsh-prompt-forge-$(node -p "require('./package.json').version").tgz"
+  TGZ="$(cd "$(dirname "$0")/.." && pwd)/dsh-prompt-forge-plus-$(node -p "require('./package.json').version").tgz"
 fi
 if [ ! -f "$TGZ" ]; then
   echo "安装包不存在：$TGZ。先在插件目录执行 npm pack。" >&2

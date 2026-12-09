@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- 改名：包名、运行时插件名、slot id、样式 id、接口路径统一从 `dsh-prompt-forge` 改为 `dsh-prompt-forge-plus`，避免与 npm 上他人占用的同名包混淆。
+- 接口改为 `/prompt-forge-plus/optimize`；旧版与新版的运行时标识完全分开。
+- README 增加旧版卸载 / 新版安装的迁移说明；GitHub 仓库更名为 `chendaxian78/dsh-prompt-forge-plus`。
+
 ## 0.5.0
 
 - 优化稿末尾由宿主统一追加 `## 执行约定`：轻量版用于普通任务，严格版用于代码修改、删除、发布、付款、权限变更、生产数据。

@@ -1,9 +1,9 @@
-# dsh-prompt-forge bundle patch.
+# dsh-prompt-forge-plus bundle patch.
 # The host entry mounts /prompt-forge on the web server; the browser half is
 # discovered through the package's dsh.client manifest, not through this row.
 - insert:
-    - id: dsh-prompt-forge
-      name: dsh-prompt-forge
+    - id: dsh-prompt-forge-plus
+      name: dsh-prompt-forge-plus
       config:
         # Empty provider/model = follow the Session's currently selected model.
         provider: ""

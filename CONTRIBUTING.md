@@ -3,8 +3,8 @@
 ## 开发
 
 ```bash
-git clone https://github.com/chendaxian78/dsh-prompt-forge.git
-cd dsh-prompt-forge
+git clone https://github.com/chendaxian78/dsh-prompt-forge-plus.git
+cd dsh-prompt-forge-plus
 npm test
 ```
 

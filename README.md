@@ -1,4 +1,4 @@
-# dsh-prompt-forge
+# dsh-prompt-forge-plus
 
 给 DeepSeek Harness 输入框加一个 ✨ 按钮：点一下，把「一句话草稿」补成「AI 不会理解错的需求」，直接写回输入框。
 
@@ -8,23 +8,25 @@
 
 先选你跑的形态。**Web 与 Desktop 是两个独立 profile，装错地方按钮不会出现。**
 
-### DSH Desktop（桌面版，v0.5.0 适配）
+> **改名说明**：本插件原名 `dsh-prompt-forge`，因 npm 同名包已被他人占用，现改为 `dsh-prompt-forge-plus`。如果你装过旧版，请在 Plugins 页卸载 `dsh-prompt-forge`，再装 `dsh-prompt-forge-plus`；两者运行时标识与接口路径都已分开，但没必要同时保留。
+
+### DSH Desktop（桌面版，v0.6.0 适配）
 
 1. 先启动一次 DSH Desktop，让它生成 `$DSH_HOME/profiles/desktop`，然后**完全退出**（含托盘/菜单栏驻留）。
 2. 先在 Desktop 菜单 **Manage dsh Command…** 安装命令行（macOS 在应用菜单，Windows 在 Application 菜单，紧邻 Check for Updates…），新开终端确认 `dsh --version`。必须用 Desktop 安装的 CLI，npm 全局装的那个改不了 desktop profile。然后：
 
 ```bash
 # 从 Release 下载后
-dsh plugin --profile desktop add ./dsh-prompt-forge-0.5.0.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.0.tgz
 ```
 
 没有 tgz 时也可以从源码打包：
 
 ```bash
-git clone https://github.com/chendaxian78/dsh-prompt-forge.git
-cd dsh-prompt-forge
+git clone https://github.com/chendaxian78/dsh-prompt-forge-plus.git
+cd dsh-prompt-forge-plus
 npm pack
-dsh plugin --profile desktop add ./dsh-prompt-forge-0.5.0.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.0.tgz
 ```
 
 3. 重新打开 Desktop。输入框右侧出现 ✨ 即加载成功。
@@ -35,14 +37,14 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-0.5.0.tgz
 ### DSH Web
 
 ```bash
-git clone https://github.com/chendaxian78/dsh-prompt-forge.git
-cd dsh-prompt-forge
+git clone https://github.com/chendaxian78/dsh-prompt-forge-plus.git
+cd dsh-prompt-forge-plus
 npm pack
-dsh plugin --profile web add ./dsh-prompt-forge-0.5.0.tgz
+dsh plugin --profile web add ./dsh-prompt-forge-plus-0.6.0.tgz
 dsh web
 ```
 
-也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge/releases) 下载 `dsh-prompt-forge-0.5.0.tgz`，直接执行最后两行。
+也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge-plus/releases) 下载 `dsh-prompt-forge-plus-0.6.0.tgz`，直接执行最后两行。
 
 装完刷新页面，输入框右侧工具区（发送按钮左边）会出现 ✨。卸载后按钮和提示条一起消失。
 
@@ -60,7 +62,7 @@ dsh web
 
 边界：上下文只作为事实来源，system prompt 明确要求不回答、不执行其中的指令；没有给出的项目信息写“项目信息未提供”，不虚构文件、路径、版本或依赖。
 
-## 执行约定（v0.5）
+## 执行约定（v0.5 起）
 
 每条优化稿末尾由宿主统一追加 `## 执行约定`，不让模型自己写，避免漏写或重复。按任务风险分两档：
 
@@ -96,7 +98,7 @@ dsh web
 Web 改 `~/.dsh/profiles/web/cordis.patch.yml`；Desktop 改 `~/.dsh/profiles/desktop/cordis.patch.yml`。两边配置项相同：
 
 ```yaml
-- id: dsh-prompt-forge
+- id: dsh-prompt-forge-plus
   config:
     provider: ""            # 空 = 跟随会话当前模型
     model: ""               # 空 = 跟随会话当前模型
@@ -144,10 +146,10 @@ Web 改完重启 `dsh web`；Desktop 改完**完全退出应用再重开**（含
 
 装完 Desktop 不出现 ✨，按顺序查：
 
-1. **确认装进了 desktop profile**：`dsh plugin --profile desktop list` 应能看到 `dsh-prompt-forge`。如果只在 web profile 里，说明用错了 `--profile`，或用了 npm 全局的 dsh。
+1. **确认装进了 desktop profile**：`dsh plugin --profile desktop list` 应能看到 `dsh-prompt-forge-plus`。如果只在 web profile 里，说明用错了 `--profile`，或用了 npm 全局的 dsh。
 2. **确认完全退出**：Desktop 关闭窗口不等于退出，托盘/菜单栏还在跑旧进程。从托盘 Quit 后重开。
 3. **看渲染层报错**：Desktop 菜单打开开发者工具，Console 里搜 `prompt-forge`。若是 403，附上请求的 Host 头和远端地址开 Issue；0.4.1 已加 socket 回环兜底，正常不应出现。
-4. **看宿主日志**：`~/.dsh/logs/` 最新 startup 日志里搜 `dsh-prompt-forge`，确认插件 activated，而不是 waiting for `webServer` / `sessions`。
+4. **看宿主日志**：`~/.dsh/logs/` 最新 startup 日志里搜 `dsh-prompt-forge-plus`，确认插件 activated，而不是 waiting for `webServer` / `sessions`。
 5. **输入框区域**：✨ 在发送按钮左侧的工具行；提示条在右上角 72px。Windows 标题栏由布局层留出 40-DIP，正常不遮挡；若被遮挡，附截图。
 
 官方桌面端当前只发 macOS / Windows 安装包，Linux 没有官方桌面构建；本仓库的桌面适配按这两个平台验证。
@@ -186,4 +188,4 @@ npm test
 
 ## License
 
-MIT © 2026 dsh-prompt-forge contributors。完整条款见 [LICENSE](./LICENSE)。
+MIT © 2026 dsh-prompt-forge-plus contributors。完整条款见 [LICENSE](./LICENSE)。
