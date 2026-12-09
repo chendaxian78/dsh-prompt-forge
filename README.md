@@ -32,7 +32,7 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.0.tgz
 3. 重新打开 Desktop。输入框右侧出现 ✨ 即加载成功。
 4. 也可以在 Desktop 的 **Plugins（插件）页 → 添加插件 → 安装第三方插件**，输入本地**目录路径**（它接受 npm 包、Git 仓库和本地目录，不接受 tgz）；tgz 仍走上面的命令行。两条路写入的都是 desktop profile。
 
-桌面适配点：使用相对接口 `/prompt-forge/optimize`，不绑定 3080 端口（Desktop Host 是随机端口）；宿主回环校验增加 socket 兜底，兼容 Electron 把 `dsh-app://app` 请求转发给 Host 时改写 Host 头。**尚未在真实 Windows / macOS Electron 桌面端实机验收**，如果你装上后 ✨ 不出现，按下文“排查”抓日志开 Issue。
+桌面适配点：使用相对接口 `/prompt-forge-plus/optimize`，不绑定 3080 端口（Desktop Host 是随机端口）；宿主回环校验增加 socket 兜底，兼容 Electron 把 `dsh-app://app` 请求转发给 Host 时改写 Host 头。**尚未在真实 Windows / macOS Electron 桌面端实机验收**，如果你装上后 ✨ 不出现，按下文“排查”抓日志开 Issue。
 
 ### DSH Web
 
@@ -120,7 +120,7 @@ Web 改完重启 `dsh web`；Desktop 改完**完全退出应用再重开**（含
 
 ## 接口
 
-`POST /prompt-forge/optimize`（仅本机回环，SSE）：
+`POST /prompt-forge-plus/optimize`（仅本机回环，SSE）：
 
 | 事件 | 内容 |
 | --- | --- |
