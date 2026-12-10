@@ -4,20 +4,37 @@
 
 不写需求分析，也不给你看“我的理解”。它把草稿改写成一条你愿意直接发出去的第一人称消息：该默认的直接写进要求，不留下“待补”让你填；只把真正会影响做法的问题放到末尾，并附上默认答案。
 
+## 三个方向（v0.7.0）
+
+「我想画一个美女」缺的不是措辞，是**审美决定**：黑长直还是大波浪。这种决定不该由插件替你拍板，也不该留成“待补”。
+
+做法：宿主先判有没有“必须你来挑”的维度，有就一次给三档，只插第一档；再点切第二档，再点第三档，**第四次换一组**。切档读缓存，不重新调模型。
+
+| 轴 | 触发例 | 三档 |
+|---|---|---|
+| 人物造型 | 画个美女 / 立绘 / 头像 | 黑长直·冷调 / 大波浪·暖调 / 短发·高反差 |
+| 画风媒介 | 只说了画什么、没说怎么画 | 写实摄影 / 二次元插画 / 厚涂绘画 |
+| 光线氛围 | 只提了光线 | 冷调硬光 / 暖调柔光 / 高反差棚拍 |
+| 文案调性 | 新品文案 / 推文 / 朋友圈 | 种草口语 / 品牌官宣 / 促销转化 |
+
+**轴由插件定，不由模型挑。** 实测同一草稿跑 5 次、让模型自己判轴：对「画个美女」，它五次都答“画风”（写实 / 二次元 / 厚涂），一次也没答用户真正空着的那项——这个人长什么样。判“要不要分叉”它很稳，判“分叉在哪根轴”它不稳。
+
+周报、报错、翻译、表格不触发方向：猜错改一句话就回来，给三档只是三倍等待。用户已经写了“黑长直”“二次元”的，也不再发散。
+
 ## 装
 
 先选你跑的形态。**Web 与 Desktop 是两个独立 profile，装错地方按钮不会出现。**
 
 > **改名说明**：本插件原名 `dsh-prompt-forge`，因 npm 同名包已被他人占用，现改为 `dsh-prompt-forge-plus`。如果你装过旧版，请在 Plugins 页卸载 `dsh-prompt-forge`，再装 `dsh-prompt-forge-plus`；两者运行时标识与接口路径都已分开，但没必要同时保留。
 
-### DSH Desktop（桌面版，v0.6.1 适配）
+### DSH Desktop（桌面版，v0.7.0 适配）
 
 1. 先启动一次 DSH Desktop，让它生成 `$DSH_HOME/profiles/desktop`，然后**完全退出**（含托盘/菜单栏驻留）。
 2. 先在 Desktop 菜单 **Manage dsh Command…** 安装命令行（macOS 在应用菜单，Windows 在 Application 菜单，紧邻 Check for Updates…），新开终端确认 `dsh --version`。必须用 Desktop 安装的 CLI，npm 全局装的那个改不了 desktop profile。然后：
 
 ```bash
 # 从 Release 下载后
-dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.1.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.7.0.tgz
 ```
 
 没有 tgz 时也可以从源码打包：
@@ -26,7 +43,7 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.1.tgz
 git clone https://github.com/chendaxian78/dsh-prompt-forge-plus.git
 cd dsh-prompt-forge-plus
 npm pack
-dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.1.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.7.0.tgz
 ```
 
 3. 重新打开 Desktop。输入框右侧出现 ✨ 即加载成功。
@@ -40,11 +57,11 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.1.tgz
 git clone https://github.com/chendaxian78/dsh-prompt-forge-plus.git
 cd dsh-prompt-forge-plus
 npm pack
-dsh plugin --profile web add ./dsh-prompt-forge-plus-0.6.1.tgz
+dsh plugin --profile web add ./dsh-prompt-forge-plus-0.7.0.tgz
 dsh web
 ```
 
-也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge-plus/releases) 下载 `dsh-prompt-forge-plus-0.6.1.tgz`，直接执行最后两行。
+也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge-plus/releases) 下载 `dsh-prompt-forge-plus-0.7.0.tgz`，直接执行最后两行。
 
 装完刷新页面，输入框右侧工具区（发送按钮左边）会出现 ✨。卸载后按钮和提示条一起消失。
 
