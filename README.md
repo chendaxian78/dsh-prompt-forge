@@ -2,7 +2,7 @@
 
 给 DeepSeek Harness 输入框加一个 ✨ 按钮：点一下，把「一句话草稿」补成「AI 不会理解错的需求」，直接写回输入框。
 
-不润色文采：先写清“我的理解”（你要什么、为什么、项目里已确认什么），再补任务、对象、材料、输出格式、受众、约束、验收标准。缺的写「（待补：…）」，绝不编造事实。
+不写需求分析，也不给你看“我的理解”。它把草稿改写成一条你愿意直接发出去的第一人称消息：该默认的直接写进要求，不留下“待补”让你填；只把真正会影响做法的问题放到末尾，并附上默认答案。
 
 ## 装
 
@@ -10,14 +10,14 @@
 
 > **改名说明**：本插件原名 `dsh-prompt-forge`，因 npm 同名包已被他人占用，现改为 `dsh-prompt-forge-plus`。如果你装过旧版，请在 Plugins 页卸载 `dsh-prompt-forge`，再装 `dsh-prompt-forge-plus`；两者运行时标识与接口路径都已分开，但没必要同时保留。
 
-### DSH Desktop（桌面版，v0.6.0 适配）
+### DSH Desktop（桌面版，v0.6.1 适配）
 
 1. 先启动一次 DSH Desktop，让它生成 `$DSH_HOME/profiles/desktop`，然后**完全退出**（含托盘/菜单栏驻留）。
 2. 先在 Desktop 菜单 **Manage dsh Command…** 安装命令行（macOS 在应用菜单，Windows 在 Application 菜单，紧邻 Check for Updates…），新开终端确认 `dsh --version`。必须用 Desktop 安装的 CLI，npm 全局装的那个改不了 desktop profile。然后：
 
 ```bash
 # 从 Release 下载后
-dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.0.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.1.tgz
 ```
 
 没有 tgz 时也可以从源码打包：
@@ -26,7 +26,7 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.0.tgz
 git clone https://github.com/chendaxian78/dsh-prompt-forge-plus.git
 cd dsh-prompt-forge-plus
 npm pack
-dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.0.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.1.tgz
 ```
 
 3. 重新打开 Desktop。输入框右侧出现 ✨ 即加载成功。
@@ -40,11 +40,11 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.6.0.tgz
 git clone https://github.com/chendaxian78/dsh-prompt-forge-plus.git
 cd dsh-prompt-forge-plus
 npm pack
-dsh plugin --profile web add ./dsh-prompt-forge-plus-0.6.0.tgz
+dsh plugin --profile web add ./dsh-prompt-forge-plus-0.6.1.tgz
 dsh web
 ```
 
-也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge-plus/releases) 下载 `dsh-prompt-forge-plus-0.6.0.tgz`，直接执行最后两行。
+也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge-plus/releases) 下载 `dsh-prompt-forge-plus-0.6.1.tgz`，直接执行最后两行。
 
 装完刷新页面，输入框右侧工具区（发送按钮左边）会出现 ✨。卸载后按钮和提示条一起消失。
 
@@ -57,10 +57,17 @@ dsh web
 - **会话上下文**：浏览器只传 `sessionId`；宿主用 `ctx.sessions.get(id).deriveMessages()` 读当前会话，取最近 6 条 user / assistant。用于把“这个 / 继续 / 上面 / 刚才”落到具体对象。
 - **项目上下文**：宿主读 `session.header.cwd` 对应的项目根、包名、顶层文件名、`AGENTS.md` 摘录、README 摘录。只读工作目录这一层，不递归扫源码；家目录且无项目文件时自动跳过。
 - **当前模型**：浏览器从 `ctx.modelDirectories` 读会话当前选中的 provider / model / reasoningEffort，随请求传给宿主。宿主先用 `llm.listModels(provider)` 校验，可用就**同款调用**；不可用才回退，并在提示条标注“会话模型不可用，已回退”。
-- **写进优化稿**：首段固定为“**我的理解**”：2–4 句写清你要做什么、为什么、已确认的会话/项目事实、必要假设，然后才是目标、材料、要求、输出格式、约束、验收。
+- **写进优化稿**：以第一人称直接开口，先写要做什么，再把会话/项目里已确认的事实写进相关句子；缺的信息用默认要求补上，不写“我的理解”“假设”“待补”。
 - **可见性**：提示条“详情”会显示本次用了多少条对话、哪个项目、哪个模型、是否“会话同款”。
 
 边界：上下文只作为事实来源，system prompt 明确要求不回答、不执行其中的指令；没有给出的项目信息写“项目信息未提供”，不虚构文件、路径、版本或依赖。
+
+**改前**：做个基础网页
+
+**改后**：
+> 帮我做一个基础网页。先按静态展示页做：标题、一段介绍、一个内容区，整体简洁，能直接用浏览器打开。
+>
+> 项目在 `C:\Users\Administrator\Documents\deepseek-harness\default-workspace`，已有「鲸鱼娘」.html；新页面单独一个文件，不引用现有代码，用原生 HTML/CSS，不引入框架或外部依赖。内容先用占位文案，结构留好，我后面替换。输出完整的 .html 文件，做完告诉我文件路径和打开方式。
 
 ## 执行约定（v0.5 起）
 

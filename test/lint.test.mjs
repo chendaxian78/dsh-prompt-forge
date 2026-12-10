@@ -102,11 +102,21 @@ test("fenced prompt is unwrapped and long output is clamped", () => {
   assert.ok(Array.from(clamped.prompt).length <= 130);
 });
 
-test("skeleton keeps every gap as an explicit todo", () => {
+test("skeleton speaks in the user's voice instead of a form", () => {
   const draft = "帮我写个周报";
   const lint = lintDraft(draft, CFG);
   const skeleton = buildSkeleton(draft, lint);
-  assert.match(skeleton, /待补/);
-  assert.match(skeleton, /目标/);
+  assert.match(skeleton, /^帮我写个周报/);
+  assert.ok(!skeleton.includes("待补"));
+  assert.ok(!skeleton.includes("我的理解"));
   assert.ok(!skeleton.includes("undefined"));
+});
+
+test("code skeleton asks for the missing evidence without placeholders", () => {
+  const draft = "这个报错怎么修";
+  const lint = lintDraft(draft, CFG);
+  const skeleton = buildSkeleton(draft, lint);
+  assert.match(skeleton, /帮我看看：这个报错怎么修/);
+  assert.match(skeleton, /还差哪一段/);
+  assert.ok(!skeleton.includes("待补"));
 });
