@@ -4,6 +4,28 @@
 
 不写需求分析，也不给你看“我的理解”。它把草稿改写成一条你愿意直接发出去的第一人称消息：该默认的直接写进要求，不留下“待补”让你填；只把真正会影响做法的问题放到末尾，并附上默认答案。
 
+## 返工也算一种任务（v0.8.1）
+
+「这个和卡片配方明显反着的啊，完全就是原生无改动啊，按卡片配方来啊」——这句话不是在提新需求，是在说上一版错了。按新任务读，它会被写成「帮我看看这个…」，最要命的那半句（按卡片配方）就丢了。
+
+现在这类句子走返工通道：先认出「对比 + 有依据」的结构（反着、不是这样、没按、还是原样 × 按…来、重做、改回），再把依据名原样抠出来，最后按返工来写。
+
+```
+这个和卡片配方明显反着的啊，完全就是原生无改动啊，按卡片配方来啊
+→ 帮我按「卡片配方」重做上一版结果。现状：刚才给的和卡片配方是反着的，基本就是原生无改动，
+   完全没对齐。请对照卡片配方逐条改回去，不要保持原生状态，也不要把配方理解成别的；
+   没被点名的部分别顺手重写。
+
+## 返工约定
+- 在原结果上改，不要另起一版重写。
+- 只改被指出的部分，没点名的内容保持原样，不要顺手重整。
+- 改完逐条对照依据，标「对上了 / 没对上」，没对上的写清差在哪。
+```
+
+**为什么单独给一个模式**：同一句跑三次会话模型，它一次判成「纯情绪，SKIP」，一次判成「CLARIFY，请把配方文件发我」（输入框里根本没有收文件的地方），还有一次把「卡片配方」猜成了 React 组件规范。所以返工模式明令禁止 SKIP 和只回 CLARIFY、禁止猜对象类型与技术栈、也禁止套用「资料我随后给你」那句占位——返工不产出新资料。
+
+已知边界：只有「对比 + 依据」同时出现才判返工。单纯一句「怎么还是原样」不触发，会当成普通任务处理。
+
 ## 三个方向（v0.7.0）
 
 「我想画一个美女」缺的不是措辞，是**审美决定**：黑长直还是大波浪。这种决定不该由插件替你拍板，也不该留成“待补”。
@@ -63,14 +85,14 @@
 
 > **改名说明**：本插件原名 `dsh-prompt-forge`，因 npm 同名包已被他人占用，现改为 `dsh-prompt-forge-plus`。如果你装过旧版，请在 Plugins 页卸载 `dsh-prompt-forge`，再装 `dsh-prompt-forge-plus`；两者运行时标识与接口路径都已分开，但没必要同时保留。
 
-### DSH Desktop（桌面版，v0.8.0 适配）
+### DSH Desktop（桌面版，v0.8.1 适配）
 
 1. 先启动一次 DSH Desktop，让它生成 `$DSH_HOME/profiles/desktop`，然后**完全退出**（含托盘/菜单栏驻留）。
 2. 先在 Desktop 菜单 **Manage dsh Command…** 安装命令行（macOS 在应用菜单，Windows 在 Application 菜单，紧邻 Check for Updates…），新开终端确认 `dsh --version`。必须用 Desktop 安装的 CLI，npm 全局装的那个改不了 desktop profile。然后：
 
 ```bash
 # 从 Release 下载后
-dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.8.0.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.8.1.tgz
 ```
 
 没有 tgz 时也可以从源码打包：
@@ -79,7 +101,7 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.8.0.tgz
 git clone https://github.com/chendaxian78/dsh-prompt-forge-plus.git
 cd dsh-prompt-forge-plus
 npm pack
-dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.8.0.tgz
+dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.8.1.tgz
 ```
 
 3. 重新打开 Desktop。输入框右侧出现 ✨ 即加载成功。
@@ -93,11 +115,11 @@ dsh plugin --profile desktop add ./dsh-prompt-forge-plus-0.8.0.tgz
 git clone https://github.com/chendaxian78/dsh-prompt-forge-plus.git
 cd dsh-prompt-forge-plus
 npm pack
-dsh plugin --profile web add ./dsh-prompt-forge-plus-0.8.0.tgz
+dsh plugin --profile web add ./dsh-prompt-forge-plus-0.8.1.tgz
 dsh web
 ```
 
-也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge-plus/releases) 下载 `dsh-prompt-forge-plus-0.8.0.tgz`，直接执行最后两行。
+也可以从 [Releases](https://github.com/chendaxian78/dsh-prompt-forge-plus/releases) 下载 `dsh-prompt-forge-plus-0.8.1.tgz`，直接执行最后两行。
 
 装完刷新页面，输入框右侧工具区（发送按钮左边）会出现 ✨。卸载后按钮和提示条一起消失。
 

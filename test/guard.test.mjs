@@ -93,3 +93,31 @@ test("clamping reserves room for whichever contract applies", () => {
   assert.ok(Array.from(result.prompt).length <= 500);
   assert.match(result.prompt, /## 执行约定（严格）/);
 });
+
+test("a complaint about the last delivery is graded as rework, not a new task", () => {
+  const draft = "这个和卡片配方明显反着的啊，完全就是原生无改动啊，按卡片配方来啊";
+  const lint = lintDraft(draft, CFG);
+  assert.ok(lint.items.some((item) => item.code === "REWORK"));
+  assert.ok(!lint.items.some((item) => item.code === "NO_ACTION"));
+  const result = contractFor(draft, lint);
+  assert.equal(result.level, "repair");
+  assert.match(result.text, /## 返工约定/);
+  assert.match(result.text, /只改被指出的部分/);
+  assert.doesNotMatch(result.text, /缺的信息按能直接用的默认补/);
+});
+
+test("rework skeleton names the target and the basis instead of saying 帮我看看", () => {
+  const draft = "这个和卡片配方明显反着的啊，完全就是原生无改动啊，按卡片配方来啊";
+  const body = buildSkeleton(draft, lintDraft(draft, CFG));
+  assert.doesNotMatch(body, /帮我看看/);
+  assert.match(body, /这是返工，不是新任务/);
+  assert.match(body, /「卡片配方」/);
+  assert.match(body, /不要另起一版重写/);
+});
+
+test("a first-turn request that cites a rule is still a task", () => {
+  /* Citing a rule is not a complaint; only a contrast makes it rework. */
+  assert.notEqual(level("帮我写个新品文案，按品牌调性来，200 字以内"), "repair");
+  assert.notEqual(level("按卡片配方做一版原生卡片"), "repair");
+  assert.equal(level("这个纹样不对，按卡片配方重画一遍"), "repair");
+});
