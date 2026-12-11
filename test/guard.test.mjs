@@ -3,55 +3,93 @@ import assert from "node:assert/strict";
 import { internals } from "../lib/index.js";
 
 const CFG = { maxOutputChars: 800, growthRatio: 2.5, skipGreetings: true };
-const { lintDraft, buildSkeleton, composeExecutionContract, executionContract, guardLevelFor } = internals;
+const { lintDraft, buildSkeleton, composeExecutionContract, contractFor, contractLevel, CLAUSES } = internals;
 
-test("ordinary tasks get the light contract; code and irreversible actions get strict", () => {
-  assert.equal(guardLevelFor("帮我写个周报"), "light");
-  assert.equal(guardLevelFor("把这段文字压缩到 200 字"), "light");
-  assert.equal(guardLevelFor("修复登录接口报错"), "strict");
-  assert.equal(guardLevelFor("删除生产数据库里的旧表"), "strict");
-  assert.equal(guardLevelFor("把插件发布到 npm"), "strict");
-  assert.equal(guardLevelFor("给客户付款并开票"), "strict");
+function level(draft) {
+  return contractFor(draft, lintDraft(draft, CFG)).level;
+}
+
+test("a draft that already states format and boundary gets no contract at all", () => {
+  assert.equal(level("把下面 3 段英文翻成中文，保留专业术语，每段一段译文，不要解释"), "none");
+  assert.equal(level("帮我写个新品上市的文案，200 字以内，不要喊口号"), "none");
+  assert.equal(level("用表格列出三款机型的价格和重量，不超过 6 行，不要推荐"), "none");
 });
 
-test("the host appends exactly one contract after the prompt body", () => {
+test("a bare question is not a task, so it gets no delivery contract", () => {
+  assert.equal(level("明天几号"), "none");
+  assert.equal(level("这个项目的负责人是谁"), "none");
+});
+
+test("one open slot earns one sentence, not a block", () => {
   const draft = "帮我写个周报";
-  const lint = lintDraft(draft, CFG);
-  const skeleton = buildSkeleton(draft, lint);
-  const result = composeExecutionContract(skeleton, { draft, lint, cfg: CFG });
-  assert.equal(result.guard, "light");
-  assert.ok(result.prompt.endsWith(executionContract(draft)));
-  assert.equal((result.prompt.match(/## 执行约定/g) || []).length, 1);
-  assert.match(result.prompt, /动手前/);
-  assert.match(result.prompt, /交付前/);
+  const result = contractFor(draft, lintDraft(draft, CFG));
+  assert.equal(result.level, "minimal");
+  assert.equal(result.text, CLAUSES.defaults);
+  assert.ok(!result.text.includes("##"));
+  assert.ok(!result.text.includes("复述"));
+  assert.ok(!result.text.includes("确认"));
 });
 
-test("an existing trailing contract is replaced, not duplicated", () => {
-  const draft = "修复支付回调接口";
+test("vague or deictic drafts get restate + one-question + defaults", () => {
+  const draft = "这个改一下";
+  const result = contractFor(draft, lintDraft(draft, CFG));
+  assert.equal(result.level, "standard");
+  assert.match(result.text, /## 执行约定/);
+  assert.match(result.text, /3 行写「目标 \/ 不做 \/ 验收」/);
+  assert.match(result.text, /最多 1 个问题/);
+  assert.doesNotMatch(result.text, /高风险确认|回复“确认”/);
+});
+
+test("irreversible actions keep the confirmation gate, plain code work does not", () => {
+  const del = contractFor("删除生产数据库里的旧表并发布新版本", lintDraft("删除生产数据库里的旧表并发布新版本", CFG));
+  assert.equal(del.level, "strict");
+  assert.match(del.text, /影响范围 \/ 不可逆动作 \/ 回滚方式/);
+  assert.match(del.text, /回复“确认”再执行/);
+  assert.doesNotMatch(del.text, /测试或检查结果/);
+
+  const code = contractFor("修复登录接口报错", lintDraft("修复登录接口报错", CFG));
+  assert.equal(code.level, "standard");
+  assert.match(code.text, /最多 1 个问题/);
+});
+
+test("levels are ordered and derived from the lint, not from task type", () => {
+  assert.equal(contractLevel("这个改一下", lintDraft("这个改一下", CFG)).level, 2);
+  assert.equal(contractLevel("帮我写个周报", lintDraft("帮我写个周报", CFG)).level, 1);
+  assert.equal(contractLevel("明天几号", lintDraft("明天几号", CFG)).level, 0);
+});
+
+test("the host appends exactly one contract and never duplicates it", () => {
+  const draft = "这个改一下";
   const lint = lintDraft(draft, CFG);
-  const body = "## 目标\n修好回调\n\n## 验收标准\n回调成功";
+  const body = buildSkeleton(draft, lint);
   const once = composeExecutionContract(body, { draft, lint, cfg: CFG });
   const twice = composeExecutionContract(once.prompt, { draft, lint, cfg: CFG });
   assert.equal(twice.prompt, once.prompt);
   assert.equal((twice.prompt.match(/## 执行约定/g) || []).length, 1);
 });
 
-test("strict contract includes the irreversible-action confirmation gate", () => {
-  const draft = "删除生产库旧表并发布新版本";
+test("the minimal one-liner is stripped before recomposing", () => {
+  const draft = "帮我写个周报";
   const lint = lintDraft(draft, CFG);
-  const result = composeExecutionContract("## 目标\n删表", { draft, lint, cfg: CFG });
-  assert.equal(result.guard, "strict");
-  assert.match(result.prompt, /高风险确认/);
-  assert.match(result.prompt, /回复“确认”/);
-  assert.match(result.prompt, /测试\/检查结果/);
+  const once = composeExecutionContract("写一份本周周报。", { draft, lint, cfg: CFG });
+  const twice = composeExecutionContract(once.prompt, { draft, lint, cfg: CFG });
+  assert.equal(twice.prompt, once.prompt);
+  assert.equal((twice.prompt.match(/缺的信息按能直接用的默认补/g) || []).length, 1);
 });
 
-test("clamping keeps the contract and stays within the budget", () => {
-  const draft = "帮我写个周报";
+test("none leaves the body untouched", () => {
+  const draft = "用表格列出三款机型的价格和重量，不超过 6 行，不要推荐";
+  const lint = lintDraft(draft, CFG);
+  const result = composeExecutionContract("列出三款机型。", { draft, lint, cfg: CFG });
+  assert.equal(result.guard, "none");
+  assert.equal(result.prompt, "列出三款机型。");
+});
+
+test("clamping reserves room for whichever contract applies", () => {
+  const strictDraft = "删除生产库旧表并发布新版本";
   const lint = { budget: { maxChars: 500 } };
-  const result = composeExecutionContract("正文。".repeat(2000), { draft, lint, cfg: CFG });
-  const total = Array.from(result.prompt).length;
+  const result = composeExecutionContract("正文。".repeat(2000), { draft: strictDraft, lint, cfg: CFG });
   assert.ok(result.truncated);
-  assert.ok(total <= 500, `total=${total}`);
-  assert.ok(result.prompt.endsWith(executionContract(draft)));
+  assert.ok(Array.from(result.prompt).length <= 500);
+  assert.match(result.prompt, /## 执行约定（严格）/);
 });
